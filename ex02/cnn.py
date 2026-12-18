@@ -7,7 +7,10 @@ from ex00.load_images import load_datasets
 
 
 class ConvNet(nn.Module):
+    """Two Conv2d -> ReLU -> MaxPool2d blocks and a linear head."""
+
     def __init__(self) -> None:
+        """Build the layers."""
         super().__init__()
         self.net = nn.Sequential(
             nn.Conv2d(1, 8, 3),
@@ -21,12 +24,14 @@ class ConvNet(nn.Module):
         )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
+        """Return one score per class for each image in the batch."""
         return self.net(x)
 
 
 def get_dataloader(
     train_dataset: FashionMNIST, test_dataset: FashionMNIST, batch_size: int
 ) -> tuple[DataLoader, DataLoader]:
+    """Wrap the datasets in loaders; only the training set is shuffled."""
     train_loader = torch.utils.data.DataLoader(
         train_dataset, batch_size=batch_size, shuffle=True
     )
@@ -38,8 +43,15 @@ def get_dataloader(
 
 
 def train_model(
-    train_loader, test_loader, learning_rate, device=torch.device("cpu")
-):
+    train_loader: DataLoader,
+    learning_rate: float,
+    device: torch.device,
+) -> ConvNet:
+    """Train a new ConvNet and print the mean train loss of each epoch.
+
+    Returns:
+        The trained model.
+    """
     num_epochs = 10
     model = ConvNet().to(device)
     model.train()
@@ -47,9 +59,9 @@ def train_model(
     criterion = nn.CrossEntropyLoss()
     optimizer = torch.optim.SGD(model.parameters(), lr=learning_rate)
 
-    n_total_steps = len(train_loader)
     for epoch in range(num_epochs):
-        for i, (images, labels) in enumerate(train_loader):
+        total_loss = 0.0
+        for images, labels in train_loader:
             images = images.to(device)
             labels = labels.to(device)
 
@@ -61,23 +73,19 @@ def train_model(
             optimizer.zero_grad()
             loss.backward()
             optimizer.step()
+            total_loss += loss.item()
 
-            if (i + 1) % 450 == 0:
-                print(
-                    f"Epoch [{epoch + 1}/{num_epochs}], Step [{i + 1}/{n_total_steps}], Loss: {loss.item():.4f}"
-                )
+        mean_loss = total_loss / len(train_loader)
+        print(f"Epoch {epoch + 1} | train loss: {mean_loss:.4f}")
 
-        accuracy = test_model(model, test_loader, device)
-        print(
-            f"Epoch [{epoch + 1}/{num_epochs}], Test accuracy: {accuracy:.4f}"
-        )
-        model.train()
-
-    print("Finished Training")
     return model
 
 
-def test_model(model, test_loader, device=torch.device("cpu")) -> float:
+def test_model(
+    model: nn.Module,
+    test_loader: DataLoader,
+    device: torch.device,
+) -> float:
     """Return the accuracy of the model on the test set."""
     model.eval()
     correct = 0
@@ -106,20 +114,7 @@ def main() -> None:
     train_loader, test_loader = get_dataloader(
         train_dataset, test_dataset, batch_size
     )
-    classes = (
-        "T-Shirt",
-        "Trouser",
-        "Pullover",
-        "Dress",
-        "Coat",
-        "Sandal",
-        "Shirt",
-        "Sneaker",
-        "Bag",
-        "Ankle Boot",
-    )
-    # print(train_loader)
-    model = train_model(train_loader, test_loader, learning_rate, device)
+    model = train_model(train_loader, learning_rate, device)
     accuracy = test_model(model, test_loader, device)
     print(f"Test accuracy: {accuracy:.4f}")
 

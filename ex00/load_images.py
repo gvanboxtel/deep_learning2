@@ -1,6 +1,6 @@
 from pathlib import Path
-import matplotlib.pyplot as plt
 
+import matplotlib.pyplot as plt
 import torch
 import torchvision
 from torchvision.transforms import v2
@@ -68,10 +68,9 @@ def main() -> None:
     torch.manual_seed(42)
     training_data, test_data = load_datasets()
 
-    print(f"training data num: {len(training_data)}")
-    print(f"test data num: {len(test_data)}")
-
-    print(f"shape of a single image: {training_data[0][0].shape}")
+    print(f"Training samples: {len(training_data)}")
+    print(f"Test samples: {len(test_data)}")
+    print(f"Image shape: {training_data[0][0].shape}")
     print(f"Number of classes: {len(training_data.classes)}")
 
     save_samples(training_data)
