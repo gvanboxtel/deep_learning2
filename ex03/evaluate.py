@@ -25,8 +25,8 @@ def load_model():
     )
 
     model = train_model(train_loader, test_loader, learning_rate, device)
-
     torch.save(model.state_dict(), MODEL_PATH)
+    model.eval()
 
     return model
 
